@@ -1,0 +1,17 @@
+{
+  "name": "mypixelart",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Procedural Canvas 2D pixel art library extracted from PIXEL WILDS: terrain, sprites and icons drawn entirely in code.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5174",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4174"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5"
+  }
+}
