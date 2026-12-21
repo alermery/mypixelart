@@ -96,6 +96,21 @@ export interface RuinSite {
   guardianSpawned: boolean;
   guardianDefeated: boolean;
   coreTaken: boolean;
+  /** 祭坛奖励：主遗迹为归航核心，秘境祭坛为炎心 / 潮心。 */
+  reward: MaterialId;
+}
+
+/** 地图传送门（用于绘制金圈符文传送门与悬浮名称）。 */
+export interface PortalSite {
+  id: number;
+  kind: 'lava' | 'tide' | 'home';
+  target: string | null;
+  tx: number;
+  ty: number;
+  x: number;
+  y: number;
+  lift: number;
+  name: string;
 }
 
 export interface CacheSite {

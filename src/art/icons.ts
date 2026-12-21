@@ -575,6 +575,71 @@ function drawPumpkinSeed(g: G): void {
   P(g, 11, 5, 2, 2, '#7fbd64'); P(g, 12, 4, 2, 2, '#9fd37a'); P(g, 11, 6, 1, 2, '#5c994c');
 }
 
+function drawEmberOre(g: G): void {
+  P(g, 3, 7, 11, 7, '#3a2c2d'); P(g, 4, 6, 9, 7, '#4d3a37'); P(g, 2, 11, 12, 3, '#241c1e');
+  P(g, 6, 4, 3, 8, '#b03a16'); P(g, 7, 3, 2, 8, '#ff8a3c'); P(g, 8, 2, 1, 5, '#ffe08a');
+  P(g, 10, 6, 2, 6, '#b03a16'); P(g, 11, 5, 1, 6, '#ffc24a'); P(g, 4, 8, 2, 2, '#ff7a3c');
+  P(g, 12, 11, 2, 2, '#161214'); P(g, 2, 13, 3, 1, '#161214');
+}
+function drawSulfur(g: G): void {
+  P(g, 4, 9, 9, 5, '#443a30'); P(g, 5, 8, 7, 5, '#5a4b3a'); P(g, 3, 12, 11, 2, '#2c2622');
+  P(g, 6, 4, 3, 6, '#a8941f'); P(g, 7, 2, 2, 8, '#f2e15c'); P(g, 7, 1, 1, 4, '#fffbd0');
+  P(g, 10, 5, 2, 5, '#c9b42c'); P(g, 11, 4, 1, 4, '#e8d44a'); P(g, 4, 7, 2, 3, '#d8c23c');
+}
+function drawFlameHeart(g: G): void {
+  P(g, 4, 3, 3, 3, '#ff7a3c'); P(g, 9, 3, 3, 3, '#ff7a3c');
+  P(g, 3, 5, 10, 4, '#ff8a3c'); P(g, 4, 9, 8, 3, '#e2551f'); P(g, 5, 12, 6, 2, '#b03a16'); P(g, 7, 14, 2, 1, '#7a2711');
+  P(g, 6, 4, 4, 4, '#ffd257'); P(g, 7, 6, 2, 5, '#fff3c4'); P(g, 5, 6, 2, 2, '#ffbe5c'); P(g, 10, 6, 2, 2, '#ffbe5c');
+  P(g, 11, 2, 1, 1, '#ffe9a8'); P(g, 3, 2, 1, 1, '#ffe9a8');
+}
+function drawFrostCrystal(g: G): void {
+  P(g, 6, 2, 4, 13, '#3f98b0'); P(g, 7, 1, 2, 13, '#69d6ea'); P(g, 8, 0, 1, 7, '#c9f8ff'); P(g, 9, 4, 1, 9, '#e8fdff');
+  P(g, 3, 7, 3, 8, '#4faec4'); P(g, 4, 6, 1, 7, '#8fe8f6'); P(g, 10, 6, 3, 9, '#4faec4'); P(g, 11, 5, 1, 7, '#a8f0fa');
+  P(g, 5, 14, 6, 2, '#2c6c80'); P(g, 2, 9, 1, 1, '#e8fdff'); P(g, 13, 8, 1, 1, '#e8fdff');
+}
+function drawCactusFruit(g: G): void {
+  P(g, 4, 5, 8, 9, '#7a2546'); P(g, 5, 4, 6, 10, '#d84a78'); P(g, 6, 4, 4, 8, '#ff7d9c'); P(g, 7, 5, 1, 5, '#ffd0dc');
+  P(g, 4, 3, 3, 2, '#ff9db5'); P(g, 9, 3, 3, 2, '#ff9db5'); P(g, 7, 1, 2, 3, '#4f9a52'); P(g, 9, 0, 3, 2, '#6dc16a');
+  P(g, 6, 9, 1, 1, '#ffe08a'); P(g, 10, 7, 1, 1, '#ffe08a'); P(g, 8, 12, 1, 1, '#ffe08a');
+}
+function drawCoral(g: G): void {
+  P(g, 7, 5, 2, 10, '#b83a63'); P(g, 8, 4, 1, 11, '#ff7d9c'); P(g, 5, 2, 2, 4, '#ffb3c6'); P(g, 4, 5, 3, 2, '#f2668a');
+  P(g, 10, 2, 2, 4, '#ffb3c6'); P(g, 10, 5, 3, 2, '#f2668a'); P(g, 4, 8, 2, 6, '#b83a63'); P(g, 3, 8, 2, 3, '#ff9db5');
+  P(g, 11, 8, 2, 6, '#b83a63'); P(g, 12, 9, 2, 3, '#ff9db5'); P(g, 5, 13, 6, 2, '#7a2546');
+  P(g, 2, 14, 4, 1, '#f2d7a8'); P(g, 11, 14, 4, 1, '#8ed3d8');
+}
+function drawTideHeart(g: G): void {
+  P(g, 4, 3, 3, 3, '#2fa8bd'); P(g, 9, 3, 3, 3, '#2fa8bd');
+  P(g, 3, 5, 10, 4, '#54e0e8'); P(g, 4, 9, 8, 3, '#2fa8bd'); P(g, 5, 12, 6, 2, '#1d768f'); P(g, 7, 14, 2, 1, '#14566b');
+  P(g, 6, 4, 4, 4, '#8ff4ff'); P(g, 7, 6, 2, 5, '#f2ffff'); P(g, 5, 6, 2, 2, '#c4fbff'); P(g, 10, 6, 2, 2, '#c4fbff');
+  P(g, 11, 2, 1, 1, '#c4fbff'); P(g, 3, 2, 1, 1, '#c4fbff');
+}
+function drawPearl(g: G): void {
+  P(g, 5, 3, 6, 1, '#d7e6ee'); P(g, 3, 5, 10, 5, '#e6f3f8'); P(g, 2, 7, 12, 4, '#b9d2e2'); P(g, 4, 11, 8, 3, '#8fb2c9');
+  P(g, 5, 13, 6, 1, '#6f93ab'); P(g, 5, 4, 2, 2, '#ffffff'); P(g, 7, 3, 2, 1, '#ffffff'); P(g, 10, 7, 2, 2, '#f8fdff');
+  P(g, 4, 9, 2, 1, '#9abdd2'); P(g, 11, 10, 1, 1, '#7fa2b8');
+}
+function drawEmberCharm(g: G): void {
+  P(g, 7, 0, 2, 6, '#b8862a'); P(g, 6, 1, 4, 4, '#9c6b2a'); P(g, 3, 5, 10, 2, '#ffcf6e'); P(g, 4, 6, 8, 1, '#fff0b8');
+  P(g, 6, 6, 4, 2, '#7a2711'); P(g, 5, 8, 6, 4, '#e2551f'); P(g, 6, 8, 4, 4, '#ff8a3c'); P(g, 7, 9, 2, 3, '#ffe08a');
+  P(g, 6, 12, 4, 2, '#b03a16'); P(g, 7, 14, 2, 1, '#7a2711'); P(g, 3, 9, 1, 2, '#ffcf6e'); P(g, 12, 9, 1, 2, '#ffcf6e');
+}
+function drawFrostCloak(g: G): void {
+  P(g, 5, 1, 6, 3, '#c9f8ff'); P(g, 4, 4, 8, 3, '#69d6ea'); P(g, 2, 7, 12, 6, '#4faec4'); P(g, 3, 12, 10, 2, '#2c6c80');
+  P(g, 3, 7, 2, 6, '#e8fdff'); P(g, 11, 7, 2, 6, '#8fe8f6'); P(g, 7, 6, 2, 9, '#bff4ff'); P(g, 7, 3, 2, 2, '#ffffff');
+  P(g, 5, 9, 6, 1, '#d6f2fb'); P(g, 1, 6, 2, 3, '#1d5b6b'); P(g, 13, 6, 2, 3, '#1d5b6b'); P(g, 7, 14, 2, 2, '#ffcf6e');
+}
+function drawTideCharm(g: G): void {
+  P(g, 7, 0, 2, 5, '#7fc6cf'); P(g, 4, 4, 8, 3, '#5a9aa4'); P(g, 3, 6, 10, 2, '#c9fbff');
+  P(g, 6, 7, 4, 2, '#1d768f'); P(g, 5, 9, 6, 4, '#2fa8bd'); P(g, 6, 9, 4, 4, '#54e0e8'); P(g, 7, 10, 2, 3, '#f2ffff');
+  P(g, 6, 13, 4, 2, '#1d768f'); P(g, 3, 10, 1, 2, '#c9fbff'); P(g, 12, 10, 1, 2, '#c9fbff'); P(g, 7, 5, 2, 2, '#fff3c4');
+}
+function drawStarCompass(g: G): void {
+  P(g, 5, 1, 6, 2, '#9c6b2a'); P(g, 3, 3, 10, 10, '#b8862a'); P(g, 4, 4, 8, 8, '#f2d8a0'); P(g, 5, 5, 6, 6, '#2c4b5c');
+  P(g, 7, 3, 2, 10, '#8feaf5'); P(g, 3, 7, 10, 2, '#8feaf5'); P(g, 6, 6, 4, 4, '#ffe36e'); P(g, 7, 2, 2, 3, '#ff7d7a');
+  P(g, 7, 11, 2, 3, '#fff3c4'); P(g, 2, 11, 3, 3, '#ffcf6e'); P(g, 11, 11, 3, 3, '#ffcf6e');
+}
+
 export function drawItemIcon(g: G, id: ItemId): void {
   g.save();
   switch (id) {
@@ -606,6 +671,18 @@ export function drawItemIcon(g: G, id: ItemId): void {
     case 'wheatSeed': drawWheatSeed(g); break;
     case 'carrotSeed': drawCarrotSeed(g); break;
     case 'pumpkinSeed': drawPumpkinSeed(g); break;
+    case 'emberOre': drawEmberOre(g); break;
+    case 'sulfur': drawSulfur(g); break;
+    case 'flameHeart': drawFlameHeart(g); break;
+    case 'frostCrystal': drawFrostCrystal(g); break;
+    case 'cactusFruit': drawCactusFruit(g); break;
+    case 'coral': drawCoral(g); break;
+    case 'tideHeart': drawTideHeart(g); break;
+    case 'pearl': drawPearl(g); break;
+    case 'emberCharm': drawEmberCharm(g); break;
+    case 'frostCloak': drawFrostCloak(g); break;
+    case 'tideCharm': drawTideCharm(g); break;
+    case 'starCompass': drawStarCompass(g); break;
   }
   g.restore();
 }

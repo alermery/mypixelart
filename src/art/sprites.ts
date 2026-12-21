@@ -1,5 +1,5 @@
-import type { CropKind, ResourceKind, StructureKind, ToolId } from '../core/data';
-import type { CacheSite, Enemy, FarmPlot, PlayerState, ResourceEntity, RuinSite, Structure } from '../core/entities';
+import type { CropKind, MaterialId, ResourceKind, StructureKind, ToolId } from '../core/data';
+import type { CacheSite, Enemy, FarmPlot, PlayerState, PortalSite, ResourceEntity, RuinSite, Structure } from '../core/entities';
 import { mulberry32, clamp } from '../core/rng';
 
 type G = CanvasRenderingContext2D;
@@ -332,18 +332,108 @@ function makeGrassStub(): HTMLCanvasElement {
   return canvas;
 }
 
+function makeEmberRock(seed: number): HTMLCanvasElement {
+  const { canvas, g } = makeCanvas(40, 38);
+  groundShadow(g, 20, 33, 13, 4, 0.3);
+  paintRockBlob(g, 19, 27, 12, 8, ['#241c1e', '#3a2c2d', '#4d3a37', '#1a1416'], seed);
+  P(g, 11, 17, 4, 10, '#7a2a14'); P(g, 12, 16, 2, 9, '#ff8a3c'); P(g, 12, 15, 1, 3, '#ffe08a');
+  P(g, 18, 11, 4, 14, '#8a3018'); P(g, 19, 10, 2, 12, '#ff9a3c'); P(g, 19, 9, 1, 4, '#ffe9a8');
+  P(g, 25, 16, 3, 10, '#7a2a14'); P(g, 26, 15, 1, 8, '#ffc24a'); P(g, 26, 14, 1, 2, '#fff3c4');
+  P(g, 16, 24, 4, 2, '#ff7a3c'); P(g, 23, 25, 3, 2, '#ffb347');
+  P(g, 7, 29, 4, 2, '#120e10'); P(g, 29, 30, 4, 2, '#120e10');
+  return canvas;
+}
+function makeSulfurRock(seed: number): HTMLCanvasElement {
+  const { canvas, g } = makeCanvas(38, 34);
+  groundShadow(g, 19, 29, 12, 4, 0.28);
+  paintRockBlob(g, 19, 24, 11, 7, ['#2c2622', '#443a30', '#5a4b3a', '#1c1815'], seed);
+  P(g, 12, 16, 4, 8, '#8a7a1e'); P(g, 13, 15, 2, 7, '#e8d44a'); P(g, 13, 14, 1, 2, '#fff6b0');
+  P(g, 18, 11, 5, 11, '#8a7a1e'); P(g, 19, 10, 3, 10, '#f2e15c'); P(g, 20, 9, 1, 3, '#fffbd0');
+  P(g, 25, 17, 3, 8, '#8a7a1e'); P(g, 26, 16, 1, 6, '#e8d44a');
+  P(g, 16, 23, 5, 2, '#d8c23c'); P(g, 8, 28, 3, 2, '#151210');
+  return canvas;
+}
+function makeFrostCrystal(_seed: number): HTMLCanvasElement {
+  const { canvas, g } = makeCanvas(36, 38);
+  groundShadow(g, 18, 33, 11, 4, 0.26);
+  P(g, 8, 28, 20, 4, '#b9dce8'); P(g, 11, 26, 14, 3, '#d6f2fb');
+  // 三根冰蓝晶柱
+  P(g, 10, 14, 5, 16, '#3f98b0'); P(g, 11, 12, 3, 17, '#7fe0f2'); P(g, 12, 10, 1, 8, '#e8fdff');
+  P(g, 16, 6, 6, 24, '#3f98b0'); P(g, 17, 4, 4, 25, '#69d6ea'); P(g, 18, 2, 2, 10, '#c9f8ff'); P(g, 20, 8, 1, 14, '#e8fdff');
+  P(g, 24, 15, 4, 15, '#3f98b0'); P(g, 25, 13, 2, 16, '#8fe8f6'); P(g, 25, 11, 1, 6, '#e8fdff');
+  P(g, 7, 21, 3, 9, '#4faec4'); P(g, 8, 20, 1, 6, '#a8effa');
+  P(g, 22, 26, 3, 2, '#ffffff'); P(g, 12, 26, 2, 2, '#e8fdff');
+  return canvas;
+}
+function makeCoral(_seed: number): HTMLCanvasElement {
+  const { canvas, g } = makeCanvas(34, 32);
+  groundShadow(g, 17, 27, 11, 3.5, 0.24);
+  P(g, 6, 25, 22, 3, '#c9b489'); P(g, 9, 23, 15, 2, '#e1cf9f');
+  // 鹿角珊瑚枝
+  P(g, 14, 10, 5, 15, '#b83a63'); P(g, 15, 8, 3, 16, '#ff7d9c'); P(g, 16, 7, 1, 6, '#ffd0dc');
+  P(g, 9, 13, 4, 12, '#b83a63'); P(g, 10, 12, 2, 12, '#f2668a'); P(g, 7, 11, 4, 3, '#ff9db5'); P(g, 7, 8, 3, 4, '#ffb3c6'); P(g, 7, 7, 2, 2, '#ffd0dc');
+  P(g, 20, 12, 4, 13, '#b83a63'); P(g, 21, 11, 2, 13, '#f2668a'); P(g, 23, 10, 4, 3, '#ff9db5'); P(g, 25, 7, 3, 4, '#ffb3c6'); P(g, 26, 6, 2, 2, '#ffd0dc');
+  P(g, 13, 16, 3, 3, '#ffb3c6'); P(g, 19, 18, 3, 2, '#ffd0dc');
+  P(g, 4, 26, 3, 2, '#f2d7a8'); P(g, 28, 25, 3, 2, '#8ed3d8');
+  return canvas;
+}
+function makeCactus(_seed: number): HTMLCanvasElement {
+  const { canvas, g } = makeCanvas(34, 46);
+  groundShadow(g, 17, 41, 11, 4, 0.28);
+  P(g, 6, 39, 20, 3, '#c9b073');
+  // 主干与侧臂
+  P(g, 13, 12, 9, 28, '#255c33'); P(g, 14, 11, 7, 28, '#4f9a52'); P(g, 15, 12, 2, 24, '#7ec979'); P(g, 19, 14, 1, 20, '#2f6f3a');
+  P(g, 6, 22, 7, 5, '#255c33'); P(g, 7, 21, 5, 4, '#4f9a52'); P(g, 8, 15, 4, 8, '#3b8242'); P(g, 9, 14, 2, 7, '#6dc16a');
+  P(g, 22, 26, 7, 5, '#255c33'); P(g, 23, 25, 5, 4, '#4f9a52'); P(g, 24, 19, 4, 8, '#3b8242'); P(g, 25, 18, 2, 7, '#6dc16a');
+  // 刺点与花
+  P(g, 15, 18, 1, 2, '#e8f0c8'); P(g, 18, 24, 1, 2, '#e8f0c8'); P(g, 15, 31, 1, 2, '#e8f0c8'); P(g, 19, 34, 1, 2, '#e8f0c8');
+  P(g, 15, 6, 5, 4, '#d84a78'); P(g, 16, 4, 3, 5, '#ff7d9c'); P(g, 17, 3, 1, 3, '#ffd0dc'); P(g, 17, 8, 1, 2, '#ffb347');
+  P(g, 17, 12, 1, 3, '#ffe08a');
+  return canvas;
+}
+function makeCrystalStub(colors: string[]): HTMLCanvasElement {
+  const { canvas, g } = makeCanvas(28, 18);
+  groundShadow(g, 14, 14, 9, 2.5, 0.2);
+  paintRockBlob(g, 9, 11, 4, 3, colors, 71);
+  paintRockBlob(g, 17, 12, 5, 3, colors, 72);
+  P(g, 12, 6, 2, 4, colors[2]); P(g, 16, 5, 2, 5, colors[1]); P(g, 21, 9, 2, 3, colors[2]);
+  return canvas;
+}
+function makeCoralStub(): HTMLCanvasElement {
+  const { canvas, g } = makeCanvas(28, 18);
+  groundShadow(g, 14, 14, 9, 2.5, 0.2);
+  P(g, 8, 12, 12, 2, '#c9b489'); P(g, 10, 9, 3, 4, '#b83a63'); P(g, 11, 8, 1, 3, '#ff9db5'); P(g, 16, 10, 2, 3, '#b83a63');
+  return canvas;
+}
+function makeCactusStub(): HTMLCanvasElement {
+  const { canvas, g } = makeCanvas(28, 20);
+  groundShadow(g, 14, 16, 9, 2.5, 0.22);
+  P(g, 10, 11, 9, 5, '#255c33'); P(g, 11, 10, 7, 5, '#4f9a52'); P(g, 12, 11, 2, 3, '#7ec979'); P(g, 9, 8, 3, 3, '#ff9db5'); P(g, 10, 7, 1, 2, '#ffd0dc');
+  return canvas;
+}
+
 export interface ResourceMeta { ax: number; ay: number; w: number; h: number }
 
 const treeSprites = buildTreeSprites();
 const rockSprites = buildRockSprites();
 const bushSprites = buildBushSprites();
 const grassSprites = buildGrassSprites();
+const emberRockSprites = [makeEmberRock(2101), makeEmberRock(2203)];
+const sulfurRockSprites = [makeSulfurRock(2309), makeSulfurRock(2411)];
+const frostCrystalSprites = [makeFrostCrystal(2503), makeFrostCrystal(2609)];
+const coralSprites = [makeCoral(2707), makeCoral(2801)];
+const cactusSprites = [makeCactus(2903), makeCactus(3001)];
 
 const depletedSprites: Record<ResourceKind, HTMLCanvasElement> = {
   tree: makeStump(),
   rock: makePebbles(),
   bush: makeTwigs(),
   grass: makeGrassStub(),
+  emberRock: makeCrystalStub(['#3a2c2d', '#ff8a3c', '#ffd257']),
+  sulfurRock: makeCrystalStub(['#443a30', '#f2e15c', '#fff6b0']),
+  frostCrystal: makeCrystalStub(['#5a8a99', '#7fe0f2', '#e8fdff']),
+  coral: makeCoralStub(),
+  cactus: makeCactusStub(),
 };
 
 const RESOURCE_META: Record<ResourceKind, ResourceMeta> = {
@@ -351,6 +441,11 @@ const RESOURCE_META: Record<ResourceKind, ResourceMeta> = {
   rock: { ax: 20, ay: 32, w: 40, h: 38 },
   bush: { ax: 16, ay: 24, w: 32, h: 28 },
   grass: { ax: 14, ay: 21, w: 28, h: 24 },
+  emberRock: { ax: 20, ay: 33, w: 40, h: 38 },
+  sulfurRock: { ax: 19, ay: 29, w: 38, h: 34 },
+  frostCrystal: { ax: 18, ay: 33, w: 36, h: 38 },
+  coral: { ax: 17, ay: 27, w: 34, h: 32 },
+  cactus: { ax: 17, ay: 41, w: 34, h: 46 },
 };
 
 const DEPLETED_META: Record<ResourceKind, ResourceMeta> = {
@@ -358,15 +453,27 @@ const DEPLETED_META: Record<ResourceKind, ResourceMeta> = {
   rock: { ax: 14, ay: 15, w: 28, h: 18 },
   bush: { ax: 14, ay: 16, w: 28, h: 18 },
   grass: { ax: 12, ay: 14, w: 24, h: 16 },
+  emberRock: { ax: 14, ay: 15, w: 28, h: 18 },
+  sulfurRock: { ax: 14, ay: 15, w: 28, h: 18 },
+  frostCrystal: { ax: 14, ay: 15, w: 28, h: 18 },
+  coral: { ax: 14, ay: 15, w: 28, h: 18 },
+  cactus: { ax: 14, ay: 16, w: 28, h: 20 },
 };
 
 export function getResourceSprite(r: ResourceEntity): { canvas: HTMLCanvasElement; meta: ResourceMeta } {
   if (r.depleted) return { canvas: depletedSprites[r.kind], meta: DEPLETED_META[r.kind] };
   let canvas: HTMLCanvasElement;
-  if (r.kind === 'tree') canvas = treeSprites[r.variant % treeSprites.length];
-  else if (r.kind === 'rock') canvas = rockSprites[r.variant % rockSprites.length];
-  else if (r.kind === 'bush') canvas = bushSprites[r.variant % bushSprites.length];
-  else canvas = grassSprites[r.variant % grassSprites.length];
+  switch (r.kind) {
+    case 'tree': canvas = treeSprites[r.variant % treeSprites.length]; break;
+    case 'rock': canvas = rockSprites[r.variant % rockSprites.length]; break;
+    case 'bush': canvas = bushSprites[r.variant % bushSprites.length]; break;
+    case 'grass': canvas = grassSprites[r.variant % grassSprites.length]; break;
+    case 'emberRock': canvas = emberRockSprites[r.variant % emberRockSprites.length]; break;
+    case 'sulfurRock': canvas = sulfurRockSprites[r.variant % sulfurRockSprites.length]; break;
+    case 'frostCrystal': canvas = frostCrystalSprites[r.variant % frostCrystalSprites.length]; break;
+    case 'coral': canvas = coralSprites[r.variant % coralSprites.length]; break;
+    default: canvas = cactusSprites[r.variant % cactusSprites.length]; break;
+  }
   return { canvas, meta: RESOURCE_META[r.kind] };
 }
 
@@ -1115,12 +1222,43 @@ function drawBrute(g: G, time: number, seed: number, attacking: number): void {
   g.restore();
 }
 
-function drawGuardian(g: G, time: number, seed: number, attacking: number, slam: number): void {
+interface WardenPalette {
+  O: string; D: string; B: string; M: string; HI: string;
+  GD: string; GL: string; GH: string; CY: string; CL: string; CW: string;
+}
+
+const GUARDIAN_PALETTE: WardenPalette = {
+  O: '#11181a', D: '#1e292c', B: '#2d3c40', M: '#455a5e', HI: '#76908f',
+  GD: '#9c621f', GL: '#ffcf6e', GH: '#fff0b8', CY: '#4cc2dd', CL: '#9ceef8', CW: '#ffffff',
+};
+
+const BOSS_PALETTES: WardenPalette[] = [
+  { // 惊蛰 · 春雷巨像：雷金与亮青
+    O: '#12171d', D: '#1b2632', B: '#273a4e', M: '#3f5d7c', HI: '#78a2c4',
+    GD: '#b8862a', GL: '#ffe36e', GH: '#fff6c8', CY: '#ffe36e', CL: '#fff3a8', CW: '#ffffff',
+  },
+  { // 夜魇 · 蚀月魔像：月紫与玫红
+    O: '#160f20', D: '#231934', B: '#38294f', M: '#5a4480', HI: '#9a7ec4',
+    GD: '#9c6b2a', GL: '#ffb0e8', GH: '#ffe0f5', CY: '#ff7ad9', CL: '#ffc4ef', CW: '#ffffff',
+  },
+  { // 霜牙 · 凛冬领主：冰蓝与霜白
+    O: '#0f1a20', D: '#18303a', B: '#294a57', M: '#456f7f', HI: '#8ec8d4',
+    GD: '#8aa7b5', GL: '#d9f7ff', GH: '#ffffff', CY: '#9ceef8', CL: '#e6fdff', CW: '#ffffff',
+  },
+  { // 熔渊 · 炎心巨像：赤铜与熔金
+    O: '#1c0f0c', D: '#2d1611', B: '#4a2116', M: '#7a341d', HI: '#c4683a',
+    GD: '#a65a1e', GL: '#ffbe5c', GH: '#fff0c4', CY: '#ff7a3c', CL: '#ffd257', CW: '#ffffff',
+  },
+  { // 沧澜 · 潮汐魔像：深海青与珍珠白
+    O: '#0b181e', D: '#122b34', B: '#1d4652', M: '#2f6f7d', HI: '#7fc6cf',
+    GD: '#8b9fa4', GL: '#c9fbff', GH: '#ffffff', CY: '#54e0e8', CL: '#c4fbff', CW: '#ffffff',
+  },
+];
+
+function drawGuardian(g: G, time: number, seed: number, attacking: number, slam: number, pal: WardenPalette = GUARDIAN_PALETTE): void {
   const bob = Math.round(Math.sin(time * 2.4 + seed) * 1);
   const ty = -bob;
-  const O = '#11181a', D = '#1e292c', B = '#2d3c40', M = '#455a5e', HI = '#76908f';
-  const GD = '#9c621f', GL = '#ffcf6e', GH = '#fff0b8';
-  const CY = '#4cc2dd', CL = '#9ceef8', CW = '#ffffff';
+  const { O, D, B, M, HI, GD, GL, GH, CY, CL, CW } = pal;
   // 后臂
   P(g, -26, -35 + ty, 9, 22, O);
   P(g, -25, -34 + ty, 6, 20, B);
@@ -1236,8 +1374,44 @@ function drawGuardian(g: G, time: number, seed: number, attacking: number, slam:
   g.restore();
 }
 
+function drawBoss(g: G, time: number, seed: number, attacking: number, slam: number, variant: number): void {
+  const total = BOSS_PALETTES.length;
+  const v = ((variant % total) + total) % total;
+  const pal = BOSS_PALETTES[v];
+  const pulse = 0.5 + 0.5 * Math.sin(time * 4 + seed);
+  const auraCols = ['#ffe36e', '#ff7ad9', '#bfefff', '#ff9a4c', '#6fe9f0'];
+  const aura2s = ['#9ceef8', '#c4a2ff', '#ffffff', '#ffd257', '#c9fbff'];
+  const auraCol = auraCols[v] ?? '#ffe36e';
+  const aura2 = aura2s[v] ?? '#9ceef8';
+  // 环绕的元素光点
+  for (let i = 0; i < 6; i++) {
+    const a = time * (0.9 + v * 0.15) + i * (Math.PI / 3);
+    const rx = 30 + Math.sin(time * 2 + i) * 3;
+    const px = Math.round(Math.cos(a) * rx) - 1;
+    const py = Math.round(-34 + Math.sin(a) * 12) - 1;
+    P(g, px, py, 2 + (i % 2), 2, i % 2 ? auraCol : aura2);
+  }
+  // 王冠雷光 / 月华 / 冰晶
+  P(g, Math.round(Math.sin(time * 2.2 + seed) * 3) - 2, -86 + Math.round(Math.sin(time * 3 + seed) * 2), 4, 3, auraCol);
+  P(g, -20, -54, 3, 3, aura2);
+  P(g, 18, -56 + Math.round(pulse * 2), 3, 3, auraCol);
+  g.save();
+  g.scale(1.26, 1.26);
+  drawGuardian(g, time, seed, attacking, slam, pal);
+  g.restore();
+  if (slam > 0) {
+    g.save();
+    g.globalAlpha = 0.55 + 0.35 * pulse;
+    for (let i = 0; i < 8; i++) {
+      const a = i * Math.PI / 4 + time * 2.4;
+      P(g, Math.round(Math.cos(a) * (38 + slam * 8)) - 1, Math.round(-36 + Math.sin(a) * 16) - 1, 3, 3, i % 2 ? auraCol : aura2);
+    }
+    g.restore();
+  }
+}
+
 function enemyBarHeight(kind: Enemy['kind']): number {
-  return kind === 'guardian' ? 64 : kind === 'brute' ? 56 : kind === 'wolf' ? 30 : 23;
+  return kind === 'boss' ? 88 : kind === 'guardian' ? 64 : kind === 'brute' ? 56 : kind === 'wolf' ? 30 : 23;
 }
 
 export function drawEnemy(g: G, e: Enemy, time: number): void {
@@ -1248,7 +1422,8 @@ export function drawEnemy(g: G, e: Enemy, time: number): void {
   let alpha = spawn;
   if (e.dead) alpha = Math.max(0, 1 - e.deathT / 0.45);
   g.globalAlpha *= alpha;
-  if (e.kind === 'guardian') groundShadow(g, x, y - 1, 19, 6, 0.36);
+  if (e.kind === 'boss') groundShadow(g, x, y - 1, 24, 8, 0.4);
+  else if (e.kind === 'guardian') groundShadow(g, x, y - 1, 19, 6, 0.36);
   else if (e.kind === 'brute') groundShadow(g, x, y - 1, 16, 5, 0.32);
   else if (e.kind === 'wolf') groundShadow(g, x, y - 1, 12, 4, 0.3);
   else groundShadow(g, x, y - 1, 10, 3, 0.3);
@@ -1264,11 +1439,12 @@ export function drawEnemy(g: G, e: Enemy, time: number): void {
   if (e.kind === 'slime') drawSlime(g, time, e.id, e.attacking);
   else if (e.kind === 'wolf') drawWolf(g, time, e.id, e.moving, e.attacking);
   else if (e.kind === 'brute') drawBrute(g, time, e.id, e.attacking);
-  else drawGuardian(g, time, e.id, e.attacking, e.slamCharge > 0 ? clamp(e.slamCharge / 0.62, 0, 1) : 0);
+  else if (e.kind === 'guardian') drawGuardian(g, time, e.id, e.attacking, e.slamCharge > 0 ? clamp(e.slamCharge / 0.62, 0, 1) : 0);
+  else drawBoss(g, time, e.id, e.attacking, e.slamCharge > 0 ? clamp(e.slamCharge / 0.62, 0, 1) : 0, (e.guardianRuin ?? 1) - 1);
   g.restore();
 
   if (!e.dead && e.hp < e.maxHp && e.spawnT > 0.2) {
-    const bw = e.kind === 'guardian' ? 42 : e.kind === 'brute' ? 34 : e.kind === 'wolf' ? 24 : 20;
+    const bw = e.kind === 'boss' ? 58 : e.kind === 'guardian' ? 42 : e.kind === 'brute' ? 34 : e.kind === 'wolf' ? 24 : 20;
     const bx = Math.round(x - bw / 2);
     const by = Math.round(y - enemyBarHeight(e.kind));
     P(g, bx - 1, by - 1, bw + 2, 4, 'rgba(16,12,16,0.82)');
@@ -1356,27 +1532,32 @@ function makeRuinAltar(): HTMLCanvasElement {
 
 const ruinAltarSprite = makeRuinAltar();
 
-function drawCoreCrystal(g: G, cx: number, cy: number, time: number, bright: boolean): void {
+function drawCoreCrystal(g: G, cx: number, cy: number, time: number, bright: boolean, reward: MaterialId = 'core'): void {
   const pulse = 0.5 + 0.5 * Math.sin(time * 5);
+  const pal = reward === 'flameHeart'
+    ? { hi: '#ffe9a8', a: '#ffbe5c', b: '#ff8a3c', c: '#e2551f', d: '#b03a16', e: '#7a2711', glow: '255, 150, 70', glint: '#fff3c4', dimA: '#ffcf8a', dimB: '#c27a4a', dimC: '#8a4a2a', dimD: '#69351c', dimE: '#4d2613' }
+    : reward === 'tideHeart'
+    ? { hi: '#f2ffff', a: '#8ff4ff', b: '#54e0e8', c: '#2fa8bd', d: '#1d768f', e: '#14566b', glow: '111, 230, 241', glint: '#e6fdff', dimA: '#9fdfe8', dimB: '#6fb9c4', dimC: '#4f97a4', dimD: '#3d7a85', dimE: '#2c5c66' }
+    : { hi: '#b8f6fd', a: '#6fe2f1', b: '#4cc2dd', c: '#2c8ca8', d: '#1c6178', e: '#174c5f', glow: '111, 226, 241', glint: '#fff3c4', dimA: '#7a9fa4', dimB: '#4f7f86', dimC: '#3f6c73', dimD: '#315a61', dimE: '#26484f' };
   if (bright) {
     g.save();
     g.globalCompositeOperation = 'lighter';
-    P(g, cx - 16 - pulse * 3, cy - 2, 32 + pulse * 6, 4, 'rgba(111, 226, 241, 0.18)');
-    P(g, cx - 2, cy - 17 - pulse * 3, 4, 34 + pulse * 6, 'rgba(111, 226, 241, 0.18)');
+    P(g, cx - 16 - pulse * 3, cy - 2, 32 + pulse * 6, 4, `rgba(${pal.glow}, 0.18)`);
+    P(g, cx - 2, cy - 17 - pulse * 3, 4, 34 + pulse * 6, `rgba(${pal.glow}, 0.18)`);
     g.restore();
   }
-  P(g, cx - 2, cy - 13, 4, 4, bright ? '#b8f6fd' : '#7a9fa4');
-  P(g, cx - 5, cy - 9, 10, 5, bright ? '#6fe2f1' : '#4f7f86');
-  P(g, cx - 6, cy - 4, 12, 5, bright ? '#4cc2dd' : '#3f6c73');
-  P(g, cx - 4, cy + 1, 8, 5, bright ? '#2c8ca8' : '#315a61');
-  P(g, cx - 2, cy + 6, 4, 4, bright ? '#1c6178' : '#26484f');
+  P(g, cx - 2, cy - 13, 4, 4, bright ? pal.hi : pal.dimA);
+  P(g, cx - 5, cy - 9, 10, 5, bright ? pal.a : pal.dimB);
+  P(g, cx - 6, cy - 4, 12, 5, bright ? pal.b : pal.dimC);
+  P(g, cx - 4, cy + 1, 8, 5, bright ? pal.c : pal.dimD);
+  P(g, cx - 2, cy + 6, 4, 4, bright ? pal.d : pal.dimE);
   if (bright) {
     P(g, cx - 2, cy - 8, 3, 8, '#ffffff');
-    P(g, cx + 3, cy - 2, 2, 2, '#e8fdff');
+    P(g, cx + 3, cy - 2, 2, 2, pal.glint);
     const a = time * 2.4;
     for (let i = 0; i < 2; i++) {
       const ang = a + i * Math.PI;
-      P(g, Math.round(cx + Math.cos(ang) * 13) - 1, Math.round(cy + Math.sin(ang) * 5) - 1, 3, 3, '#fff3c4');
+      P(g, Math.round(cx + Math.cos(ang) * 13) - 1, Math.round(cy + Math.sin(ang) * 5) - 1, 3, 3, pal.glint);
     }
   } else {
     P(g, cx - 1, cy - 6, 2, 4, 'rgba(180, 240, 248, 0.4)');
@@ -1403,12 +1584,12 @@ export function drawRuinGround(g: G, ruin: RuinSite, time: number): void {
   }
   // 内圈符文：未取走时亮起，守卫已击败后转为金色
   if (!ruin.coreTaken) {
-    const rgb = ruin.guardianDefeated ? '255, 207, 110' : '111, 226, 241';
+    const rgb = ruin.guardianDefeated ? '255, 207, 110' : ruin.reward === 'flameHeart' ? '255, 150, 76' : ruin.reward === 'tideHeart' ? '96, 230, 241' : '111, 226, 241';
     for (let i = 0; i < 12; i++) {
       const a = (i / 12) * Math.PI * 2 + time * (ruin.guardianDefeated ? 0.25 : 0.1);
       P(g, Math.round(x + Math.cos(a) * 27) - 2, Math.round(y + Math.sin(a) * 16) - 2, 5, 4, `rgba(${rgb}, ${(0.4 + 0.35 * pulse).toFixed(3)})`);
     }
-    const glow = ruin.guardianDefeated ? '#ffe29a' : '#8feaf5';
+    const glow = ruin.guardianDefeated ? '#ffe29a' : ruin.reward === 'flameHeart' ? '#ffb066' : ruin.reward === 'tideHeart' ? '#8ff4ff' : '#8feaf5';
     g.globalAlpha = 0.36 + 0.3 * pulse;
     P(g, x - 2, y - 16, 4, 32, glow);
     P(g, x - 16, y - 2, 32, 4, glow);
@@ -1419,7 +1600,7 @@ export function drawRuinGround(g: G, ruin: RuinSite, time: number): void {
     P(g, x - 5, y - 5, 10, 10, 'rgba(70, 82, 78, 0.35)');
   }
   // 四角小符石
-  const cornerCol = ruin.coreTaken ? 'rgba(90, 100, 96, 0.45)' : ruin.guardianDefeated ? '#ffcf6e' : '#6fe2f1';
+  const cornerCol = ruin.coreTaken ? 'rgba(90, 100, 96, 0.45)' : ruin.guardianDefeated ? '#ffcf6e' : ruin.reward === 'flameHeart' ? '#ff9a4c' : ruin.reward === 'tideHeart' ? '#6fe9f0' : '#6fe2f1';
   for (const [dx, dy] of [[-34, -18], [34, -18], [-34, 18], [34, 18]] as Array<[number, number]>) {
     P(g, x + dx - 3, y + dy - 2, 7, 5, 'rgba(20, 28, 26, 0.5)');
     P(g, x + dx - 2, y + dy - 1, 4, 3, cornerCol);
@@ -1443,9 +1624,9 @@ export function drawRuinAltar(g: G, ruin: RuinSite, time: number): void {
       P(g, cx - 2, cy - 20, 4, 5, '#ffd0b8');
       P(g, cx - 2, cy + 14, 4, 5, '#ff8a7a');
       g.globalAlpha = 1;
-      drawCoreCrystal(g, cx, cy, time, false);
+      drawCoreCrystal(g, cx, cy, time, false, ruin.reward);
     } else {
-      drawCoreCrystal(g, cx, cy, time, true);
+      drawCoreCrystal(g, cx, cy, time, true, ruin.reward);
     }
   } else {
     P(g, cx - 2, cy + 8, 4, 2, 'rgba(111, 226, 241, 0.35)');
@@ -1622,6 +1803,61 @@ export function drawFarmPlot(g: G, plot: FarmPlot, time: number): void {
       P(g, dx + 1, dy + 2, 1, 2, '#e9f9ff');
     }
   }
+}
+
+/** 绘制地图传送门（岛屿上的秘境入口 / 秘境中的返回传送门），包含悬浮名称。 */
+export function drawPortal(g: G, p: PortalSite, time: number): void {
+  const x = Math.round(p.x), y = Math.round(p.y - p.lift - 4);
+  const cols = p.kind === 'lava' ? ['#ff7a3c', '#ffd257', '#7a2711', '#2a1512']
+    : p.kind === 'tide' ? ['#54e0e8', '#c4fbff', '#14566b', '#102a33']
+    : ['#8feaf5', '#ffe39a', '#2c5b6b', '#12232b'];
+  const pulse = 0.5 + 0.5 * Math.sin(time * 3 + p.id * 1.3);
+  g.save();
+  groundShadow(g, x, y + 10, 24, 8, 0.34);
+  // 地面符文圈
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2 + time * 0.25;
+    P(g, Math.round(x + Math.cos(a) * 24) - 2, Math.round(y + 10 + Math.sin(a) * 9) - 1, 5, 3, i % 2 ? cols[0] : cols[1]);
+  }
+  // 传送涡流（像素椭圆环）
+  const layers: Array<[number, number, string]> = [[18, 26, cols[3]], [15, 22, cols[2]], [11, 17, cols[0]], [7, 12, cols[1]], [3, 6, '#ffffff']];
+  for (const [rx, ry, col] of layers) {
+    g.globalAlpha = col === '#ffffff' ? 0.55 + 0.35 * pulse : 0.85;
+    for (let k = 0; k < 22; k++) {
+      const a = (k / 22) * Math.PI * 2 + time * (0.9 + rx * 0.02);
+      P(g, Math.round(x + Math.cos(a) * rx) - 1, Math.round(y - 22 + Math.sin(a) * ry) - 1, 3, 3, col);
+    }
+  }
+  g.globalAlpha = 1;
+  // 两侧石门柱与门楣
+  for (const sx of [-25, 23]) {
+    P(g, x + sx - 1, y - 46, 8, 56, '#161e22');
+    P(g, x + sx, y - 45, 6, 54, '#4b5a5e');
+    P(g, x + sx + 1, y - 43, 2, 46, '#7b8c8d');
+    P(g, x + sx - 2, y - 49, 10, 5, '#2a363a');
+    P(g, x + sx, y - 28, 4, 4, cols[0]);
+    P(g, x + sx, y - 16, 4, 4, cols[1]);
+  }
+  P(g, x - 24, y - 54, 48, 7, '#1a2428');
+  P(g, x - 22, y - 53, 44, 4, '#56676b');
+  P(g, x - 3, y - 55, 6, 5, cols[0]);
+  P(g, x - 1, y - 54, 2, 3, cols[1]);
+  // 上升的光点
+  for (let i = 0; i < 5; i++) {
+    const t = (time * (0.35 + i * 0.05) + i * 0.21) % 1;
+    P(g, Math.round(x + Math.sin(time * 2 + i * 2.1) * 14), Math.round(y - 8 - t * 34), 2, 2, i % 2 ? cols[0] : cols[1]);
+  }
+  // 悬浮名称
+  g.font = '700 8px "Microsoft YaHei", "PingFang SC", sans-serif';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.lineJoin = 'round';
+  g.lineWidth = 3;
+  g.strokeStyle = 'rgba(14, 18, 16, 0.9)';
+  g.strokeText(p.name, x, y - 66);
+  g.fillStyle = cols[1];
+  g.fillText(p.name, x, y - 66);
+  g.restore();
 }
 
 /** 调试或自动化测试时可用：导出像素精灵尺寸信息。 */

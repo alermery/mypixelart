@@ -39,6 +39,8 @@ const MOUNTAIN_BASE = ['#787f85', '#737a80', '#7d8489'];
 const MOUNTAIN_FLECK = ['#8d9499', '#646b72', '#9a9fa2', '#5a6168', '#a9adae'];
 const SNOW_BASE = ['#dce7ea', '#d7e3e7', '#e1ebed'];
 const SNOW_FLECK = ['#f5fafb', '#c3d6df', '#ecf3f4', '#b4cad6', '#ffffff'];
+const CINDER_BASE = ['#35292a', '#302628', '#3b2d2d'];
+const CINDER_FLECK = ['#4a3a39', '#2a2123', '#5a4541', '#6b3a2a'];
 const SHALLOW_BASE = ['#4798aa', '#4392a5', '#4b9dae'];
 const DEEP_BASE = ['#317595', '#2e7090', '#347a99'];
 const WATER_LIGHT = '#63b4c1';
@@ -72,6 +74,7 @@ function terrainRank(t: Terrain): number {
     case TERRAIN.PINE: return 6;
     case TERRAIN.MOUNTAIN: return 7;
     case TERRAIN.SNOW: return 8;
+    case TERRAIN.CINDER: return 2;
     default: return 0;
   }
 }
@@ -88,6 +91,8 @@ function dabsFor(t: Terrain): string[] {
     case TERRAIN.PINE: return ['#54795a', '#44654c', '#65896a'];
     case TERRAIN.MOUNTAIN: return ['#979da0', '#7e858a', '#aab0b1'];
     case TERRAIN.SNOW: return ['#f2f8f9', '#cbdde4', '#ffffff'];
+    case TERRAIN.CINDER: return ['#4a3a39', '#3a2e2e', '#5a4541'];
+    case TERRAIN.MAGMA: return ['#ff9b3d', '#ffd24a', '#ff6a2a'];
     default: return ['#72b0ba', '#5ba0ad', '#86c5cd'];
   }
 }
@@ -102,6 +107,8 @@ function wetDabsFor(t: Terrain): string[] {
     case TERRAIN.STONE: return ['#5f7572', '#6d817c', '#536663'];
     case TERRAIN.MOUNTAIN: return ['#5f6e73', '#6c7b7f', '#536267'];
     case TERRAIN.SNOW: return ['#b9d2dc', '#c6dce4', '#a8c4d0'];
+    case TERRAIN.CINDER: return ['#2f2527', '#3d3032', '#4f3a34'];
+    case TERRAIN.MAGMA: return ['#ffb347', '#ffd257', '#ff7a2f'];
     default: return dabsFor(t);
   }
 }
@@ -115,6 +122,8 @@ function turfColorFor(t: Terrain): string {
     case TERRAIN.STONE: return '#77766f';
     case TERRAIN.MOUNTAIN: return '#6e7478';
     case TERRAIN.SNOW: return '#e4eef1';
+    case TERRAIN.CINDER: return '#3d2f2c';
+    case TERRAIN.MAGMA: return '#ff8a3c';
     default: return '#598d47';
   }
 }
@@ -341,6 +350,19 @@ export class World {
         this.elevation[i] = e;
       }
     }
+    // 东南外环：火山焦土带（与游戏内翠野岛一致，为画廊提供焦土 / 岩浆样本）
+    const vx = this.spawnTx + 30, vy = this.spawnTy + 26;
+    for (let y = 0; y < MAP_H; y++) {
+      for (let x = 0; x < MAP_W; x++) {
+        const d = Math.hypot(x - vx, y - vy);
+        if (d > 12.5) continue;
+        const i = y * MAP_W + x;
+        if (this.elevation[i] === 0) continue;
+        const rn = hash2(x, y, this.seed + 777);
+        const inner = d < 5.2 + rn * 3.2;
+        this.tiles[i] = inner || rn > 0.86 ? TERRAIN.MAGMA : TERRAIN.CINDER;
+      }
+    }
   }
 
   // -------------------------------------------------------------------------
@@ -458,7 +480,7 @@ export class World {
         id: k + 1, name: names[k] ?? `遗迹 ${k + 1}`, tx: spot.tx, ty: spot.ty,
         x: spot.tx * TILE + TILE / 2, y: spot.ty * TILE + TILE / 2,
         lift: this.liftAt(spot.tx, spot.ty), elevation: elev, variant: k,
-        guardianSpawned: false, guardianDefeated: false, coreTaken: false,
+        guardianSpawned: false, guardianDefeated: false, coreTaken: false, reward: 'core',
       });
     }
   }
@@ -802,6 +824,34 @@ export class World {
           const ry = y + 5 + Math.floor(rnd() * 14);
           P(g, x + 3, ry, 7, 2, '#e9d7a0');
           P(g, x + 12, ry + 2, 6, 1, '#c9af71');
+        }
+        break;
+      }
+      case TERRAIN.CINDER: {
+        this.paintGround(g, tx, ty, x, y, CINDER_BASE, CINDER_FLECK, 14, 0.3, 0.12);
+        const r2 = rnd();
+        if (r2 < 0.32) {
+          const cx = x + 3 + Math.floor(rnd() * 15), cy = y + 4 + Math.floor(rnd() * 14);
+          P(g, cx, cy, 1 + Math.floor(rnd() * 5), 1, '#ff8a3c');
+          P(g, cx + 1, cy + 1, 1, 2, '#ffc24a');
+        }
+        if (r2 > 0.84) {
+          const cx = x + 4 + Math.floor(rnd() * 12), cy = y + 5 + Math.floor(rnd() * 12);
+          P(g, cx, cy, 5, 2, '#231a1c');
+          P(g, cx + 2, cy + 2, 4, 2, '#2c2123');
+        }
+        break;
+      }
+      case TERRAIN.MAGMA: {
+        P(g, x, y, TILE, TILE, rnd() < 0.5 ? '#e2551f' : '#d94a1b');
+        for (let gy = 0; gy < TILE; gy += 6) {
+          if (rnd() < 0.6) P(g, x, y + gy, TILE, 2, '#ff9a3c');
+          if (rnd() < 0.55) P(g, x + Math.floor(rnd() * 10), y + gy + 3, 6 + Math.floor(rnd() * 8), 2, '#ffd257');
+        }
+        if (rnd() < 0.42) {
+          const cx = x + 3 + Math.floor(rnd() * 12), cy = y + 3 + Math.floor(rnd() * 12);
+          P(g, cx, cy, 5, 2, '#6b2a1e');
+          P(g, cx + 2, cy + 2, 4, 2, '#7d3324');
         }
         break;
       }

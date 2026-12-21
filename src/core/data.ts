@@ -5,8 +5,8 @@
  */
 
 export const TILE = 24;
-export const MAP_W = 104;
-export const MAP_H = 104;
+export const MAP_W = 128;
+export const MAP_H = 128;
 export const WORLD_W = TILE * MAP_W;
 export const WORLD_H = TILE * MAP_H;
 
@@ -17,17 +17,20 @@ export const CACHE_COUNT = 6;
 
 export type MaterialId =
   | 'wood' | 'stone' | 'fiber' | 'flint' | 'berry' | 'rawMeat' | 'cookedMeat' | 'bread' | 'stew'
-  | 'carrot' | 'pumpkin' | 'wheat' | 'bandage' | 'core' | 'wheatSeed' | 'carrotSeed' | 'pumpkinSeed';
+  | 'carrot' | 'pumpkin' | 'wheat' | 'bandage' | 'core' | 'wheatSeed' | 'carrotSeed' | 'pumpkinSeed'
+  | 'emberOre' | 'sulfur' | 'flameHeart' | 'frostCrystal' | 'cactusFruit' | 'coral' | 'tideHeart' | 'pearl';
 export type ToolId = 'axe' | 'pickaxe' | 'spear' | 'hoe' | 'watercan' | 'torch';
 export type PlaceableId = 'campfire' | 'wall' | 'spike' | 'beacon';
+/** 不占快捷栏、制作后自动生效的秘境装备。 */
+export type EquipId = 'emberCharm' | 'frostCloak' | 'tideCharm' | 'starCompass';
 export type SeedItemId = 'wheatSeed' | 'carrotSeed' | 'pumpkinSeed';
 export type CropKind = 'wheat' | 'carrot' | 'pumpkin';
 export type SpecialItemId = 'seeds';
-export type ItemId = MaterialId | ToolId | PlaceableId | SpecialItemId;
-export type ResourceKind = 'tree' | 'rock' | 'bush' | 'grass';
+export type ItemId = MaterialId | ToolId | PlaceableId | SpecialItemId | EquipId;
+export type ResourceKind = 'tree' | 'rock' | 'bush' | 'grass' | 'emberRock' | 'sulfurRock' | 'frostCrystal' | 'coral' | 'cactus';
 export type StructureKind = PlaceableId;
-export type EnemyKind = 'slime' | 'wolf' | 'brute' | 'guardian';
-export type Terrain = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
+export type EnemyKind = 'slime' | 'wolf' | 'brute' | 'guardian' | 'boss';
+export type Terrain = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13;
 export type Period = 'dawn' | 'morning' | 'afternoon' | 'dusk' | 'night';
 
 export const TERRAIN = {
@@ -43,6 +46,8 @@ export const TERRAIN = {
   PINE: 9 as Terrain,
   MOUNTAIN: 10 as Terrain,
   SNOW: 11 as Terrain,
+  CINDER: 12 as Terrain,
+  MAGMA: 13 as Terrain,
 };
 
 /** 仅用于地形示例图中资源与遗迹的间距/重生字段，保持与游戏一致的形状。 */
@@ -51,4 +56,9 @@ export const RESOURCE_DEFS: Record<ResourceKind, { name: string; hp: number; rad
   rock: { name: '岩石', hp: 6, radius: 9, respawnMinutes: 2600 },
   bush: { name: '浆果丛', hp: 2, radius: 6, respawnMinutes: 820 },
   grass: { name: '纤维草', hp: 1, radius: 0, respawnMinutes: 430 },
+  emberRock: { name: '赤晶矿脉', hp: 6, radius: 9, respawnMinutes: 1440 },
+  sulfurRock: { name: '硫磺矿', hp: 5, radius: 8, respawnMinutes: 960 },
+  frostCrystal: { name: '霜晶簇', hp: 5, radius: 8, respawnMinutes: 960 },
+  coral: { name: '珊瑚丛', hp: 3, radius: 7, respawnMinutes: 480 },
+  cactus: { name: '仙人掌', hp: 3, radius: 7, respawnMinutes: 480 },
 };

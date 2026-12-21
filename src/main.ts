@@ -2,14 +2,14 @@ import './style.css';
 import {
   World, drawWaterWaves, createIconCanvas, drawItemIcon, drawPlayer, drawEnemy, getResourceSprite,
   getStructureSprite, drawFlame, drawBeaconBack, drawBeaconFront, getRuinPillarSprite, drawRuinGround,
-  drawRuinAltar, drawSupplyCache, drawFarmPlot,
+  drawRuinAltar, drawSupplyCache, drawFarmPlot, drawPortal,
 } from './art';
 import type { StatIcon } from './art';
 import {
-  TERRAIN, TILE,
+  TERRAIN, TILE, MAP_W, MAP_H,
   type CropKind, type EnemyKind, type ItemId, type Period, type ResourceKind, type StructureKind,
 } from './core/data';
-import type { Enemy, FarmPlot, PlayerState, ResourceEntity, RuinSite, Structure, CacheSite } from './core/entities';
+import type { Enemy, FarmPlot, PlayerState, ResourceEntity, RuinSite, Structure, CacheSite, PortalSite } from './core/entities';
 
 const app = document.getElementById('app');
 if (!app) throw new Error('缺少 #app');
@@ -19,32 +19,35 @@ app.innerHTML = [
   '  <div class="hero-copy">',
   '    <div class="eyebrow"><span class="eyebrow-mark"></span>PIXEL ART · CANVAS 2D · ZERO ASSETS</div>',
   '    <h1>像素美术库 <span>PIXEL WILDS ART</span></h1>',
-  '    <p class="hero-lead">从俯视角生存游戏《像素世界生存 · PIXEL WILDS》中提取的纯 Canvas 2D 像素美术代码。所有地形、断崖、角色、敌人、建筑、遗迹、作物与图标都由色块逐像素实时绘制，没有使用任何外部图片素材。</p>',
-  '    <div class="hero-tags"><span>Canvas 2D</span><span>TypeScript</span><span>Vite</span><span>MIT License</span><span>104×104 程序化地图</span><span>12 种地表 · 三级台地</span></div>',
+  '    <p class="hero-lead">从俯视角生存游戏《像素世界生存 · PIXEL WILDS》中提取的纯 Canvas 2D 像素美术代码。所有地形、断崖、角色、敌人与五位首领、建筑、传送门、遗迹、作物与图标都由色块逐像素实时绘制，没有使用任何外部图片素材。</p>',
+  '    <div class="hero-tags"><span>Canvas 2D</span><span>TypeScript</span><span>Vite</span><span>MIT License</span><span>128×128 程序化岛屿</span><span>14 种地表 · 三级台地</span><span>5 位首领 · 3 种传送门</span></div>',
   '  </div>',
   '  <div class="hero-mark"><canvas id="hero-icon" width="64" height="64"></canvas><small>归航核心 · 64×64</small></div>',
   '</header>',
   '<main>',
   '  <section class="section" id="sec-terrain">',
-  '    <div class="section-head"><span class="section-num">01</span><h2>地形与断崖</h2><p>104×104 格程序化岛屿：12 种地表、三级台地与岩层断崖全部烘焙进一张像素底图，水面波纹逐帧叠加。</p></div>',
+  '    <div class="section-head"><span class="section-num">01</span><h2>地形与断崖</h2><p>128×128 格程序化岛屿：14 种地表、三级台地与岩层断崖全部烘焙进一张像素底图，东南角还有火山焦土带，水面波纹逐帧叠加。</p></div>',
   '    <div class="stage pixel-frame"><canvas id="hero-canvas" width="1120" height="440"></canvas></div>',
-  '    <div class="stage-caption"><span>主视觉：自动挑选同时包含水域、低地与高地的区域，叠加水面波纹、营火与角色</span><span>Canvas 2D · imageSmoothingEnabled = false</span></div>',
-  '    <div class="sprite-group"><h3>12 种地表</h3><div id="terrain-grid" class="tile-grid"></div></div>',
+  '    <div class="stage-caption"><span>主视觉：自动挑选同时包含水域、台地与多样地表（火山焦土带加分）的上镜区域，叠加水面波纹、营火与角色</span><span>Canvas 2D · imageSmoothingEnabled = false</span></div>',
+  '    <div class="sprite-group"><h3>14 种地表（新增 焦土 · 岩浆）</h3><div id="terrain-grid" class="tile-grid"></div></div>',
   '  </section>',
   '  <section class="section" id="sec-actors">',
-  '    <div class="section-head"><span class="section-num">02</span><h2>角色与敌人</h2><p>逐像素绘制的旅行者与夜行生物，支持朝向翻转、行走摆动、攻击前摇与蓄力姿态。</p></div>',
+  '    <div class="section-head"><span class="section-num">02</span><h2>角色与敌人</h2><p>逐像素绘制的旅行者、夜行生物与五位地图首领（三位天时首领 + 两位秘境守卫），支持朝向翻转、行走摆动、攻击前摇与蓄力姿态。</p></div>',
   '    <div class="stage pixel-frame"><canvas id="actors-canvas" width="1120" height="260"></canvas></div>',
+  '    <div class="stage pixel-frame"><canvas id="bosses-canvas" width="1120" height="310"></canvas></div>',
+  '    <div class="stage-caption"><span>地图首领（左→右）：惊蛰 · 春雷巨像 / 夜魇 · 蚀月魔像 / 霜牙 · 凛冬领主 / 熔渊 · 炎心巨像 / 沧澜 · 潮汐魔像</span><span>Canvas 2D · 逐帧绘制</span></div>',
   '  </section>',
   '  <section class="section" id="sec-sprites">',
-  '    <div class="section-head"><span class="section-num">03</span><h2>资源、建筑与遗迹</h2><p>树木、岩石、浆果丛、建筑、远古遗迹与补给箱；每个精灵都是独立生成的像素画布。</p></div>',
+  '    <div class="section-head"><span class="section-num">03</span><h2>资源、建筑与遗迹</h2><p>树木、岩石、浆果丛、纤维草与五种地图专属资源（赤晶矿脉、硫磺矿、霜晶簇、珊瑚丛、仙人掌）；建筑、传送门、远古遗迹、秘境祭坛与补给箱；每个精灵都是独立生成的像素画布。</p></div>',
   '    <div class="sprite-group"><h3>资源采集物</h3><div id="resources-grid" class="sprite-grid"></div></div>',
   '    <div class="sprite-group"><h3>建筑（可放置）</h3><div id="structures-grid" class="sprite-grid"></div></div>',
-  '    <div class="sprite-group"><h3>远古遗迹与补给箱</h3><div id="ruins-grid" class="sprite-grid wide"></div></div>',
+  '    <div class="sprite-group"><h3>地图传送门</h3><div id="portals-grid" class="sprite-grid wide"></div></div>',
+  '    <div class="sprite-group"><h3>远古遗迹、秘境祭坛与补给箱</h3><div id="ruins-grid" class="sprite-grid wide"></div></div>',
   '    <div class="sprite-group"><h3>作物生长阶段</h3><div id="crops-grid" class="sprite-grid crops"></div></div>',
   '    <div class="sprite-group"><h3>动态火焰与信标</h3><div class="stage pixel-frame"><canvas id="fx-canvas" width="1120" height="240"></canvas></div><div class="stage-caption"><span>从左到右：营火火焰、已点亮的归航信标、未点亮信标、解封后的星核祭坛</span><span>逐帧绘制</span></div></div>',
   '  </section>',
   '  <section class="section" id="sec-icons">',
-  '    <div class="section-head"><span class="section-num">04</span><h2>物品与系统图标</h2><p>16×16 逻辑像素网格上的物品、状态与时段图标，可任意整数倍缩放而不失真。</p></div>',
+  '    <div class="section-head"><span class="section-num">04</span><h2>物品与系统图标</h2><p>16×16 逻辑像素网格上的 40 个物品与装备图标、4 个状态图标与 5 个时段图标，可任意整数倍缩放而不失真。</p></div>',
   '    <div class="sprite-group"><h3>物品图标</h3><div id="items-grid" class="icon-grid"></div></div>',
   '    <div class="sprite-group"><h3>状态与时段</h3><div id="system-grid" class="icon-grid narrow"></div></div>',
   '  </section>',
@@ -75,7 +78,7 @@ function makeEnemy(kind: EnemyKind, id: number, x: number, y: number): Enemy {
     id, kind, x, y, hp: 100, maxHp: 100, knockX: 0, knockY: 0, facing: 1, attackCd: 0, hitFlash: 0,
     dead: false, deathT: 0, targetBeacon: false, structTarget: null, blockedTime: 0, spikeCd: 0,
     spawnT: 1, anim: 0, moving: true, attacking: 0, slowT: 0, slideT: 0, slideDir: 1, lift: 0,
-    guardianRuin: kind === 'guardian' ? 1 : null, slamCd: 0, slamCharge: 0,
+    guardianRuin: kind === 'guardian' ? 1 : kind === 'boss' ? 1 : null, slamCd: 0, slamCharge: 0,
   };
 }
 
@@ -90,7 +93,7 @@ function makeResource(kind: ResourceKind, variant: number): ResourceEntity {
 function makeRuin(over: Partial<RuinSite> = {}): RuinSite {
   return {
     id: 1, name: '晨星遗迹', tx: 0, ty: 0, x: 0, y: 0, lift: 0, elevation: 1, variant: 0,
-    guardianSpawned: false, guardianDefeated: false, coreTaken: false, ...over,
+    guardianSpawned: false, guardianDefeated: false, coreTaken: false, reward: 'core', ...over,
   };
 }
 
@@ -144,8 +147,8 @@ function findScenicWindow(): { x0: number; y0: number } {
   const tw = Math.ceil(VIEW_W / TILE) + 1;
   const th = Math.ceil(VIEW_H / TILE) + 1;
   let best = { tx: 8, ty: 8, score: -1 };
-  for (let ty = 5; ty <= 104 - th - 5; ty += 3) {
-    for (let tx = 5; tx <= 104 - tw - 5; tx += 3) {
+  for (let ty = 5; ty <= MAP_H - th - 5; ty += 3) {
+    for (let tx = 5; tx <= MAP_W - tw - 5; tx += 3) {
       let water = 0, high = 0, low = 0;
       const kinds = new Set<number>();
       for (let y = 0; y < th; y++) {
@@ -164,6 +167,7 @@ function findScenicWindow(): { x0: number; y0: number } {
       if (low > total * 0.18) score += Math.min(low, total * 0.55) * 0.25;
       if (kinds.has(TERRAIN.SNOW)) score += 4;
       if (kinds.has(TERRAIN.MOUNTAIN)) score += 3;
+      if (kinds.has(TERRAIN.CINDER) || kinds.has(TERRAIN.MAGMA)) score += 5;
       if (score > best.score) best = { tx, ty, score };
     }
   }
@@ -235,12 +239,13 @@ const TERRAIN_CARDS: Array<[number, string]> = [
   [TERRAIN.DEEP, '深水'], [TERRAIN.SHALLOW, '浅水'], [TERRAIN.SAND, '沙滩'], [TERRAIN.GRASS, '草地'],
   [TERRAIN.FOREST, '森林'], [TERRAIN.STONE, '低地岩地'], [TERRAIN.MEADOW, '百花草甸'], [TERRAIN.MARSH, '湿地'],
   [TERRAIN.HIGHLAND, '高地草甸'], [TERRAIN.PINE, '高地松林'], [TERRAIN.MOUNTAIN, '山岩'], [TERRAIN.SNOW, '雪顶'],
+  [TERRAIN.CINDER, '焦土'], [TERRAIN.MAGMA, '岩浆'],
 ];
 const terrainGrid = byId('terrain-grid');
 for (const [terrain, name] of TERRAIN_CARDS) {
   let spot: { tx: number; ty: number } | null = null;
-  for (let ty = 3; ty < 101 && !spot; ty++) {
-    for (let tx = 3; tx < 101 && !spot; tx++) {
+  for (let ty = 3; ty < MAP_H - 3 && !spot; ty++) {
+    for (let tx = 3; tx < MAP_W - 3 && !spot; tx++) {
       if (world.terrainAt(tx, ty) !== terrain) continue;
       let clean = true;
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
@@ -250,7 +255,7 @@ for (const [terrain, name] of TERRAIN_CARDS) {
     }
   }
   if (!spot) {
-    for (let ty = 2; ty < 102 && !spot; ty++) for (let tx = 2; tx < 102 && !spot; tx++) if (world.terrainAt(tx, ty) === terrain) spot = { tx, ty };
+    for (let ty = 2; ty < MAP_H - 2 && !spot; ty++) for (let tx = 2; tx < MAP_W - 2 && !spot; tx++) if (world.terrainAt(tx, ty) === terrain) spot = { tx, ty };
   }
   if (!spot) continue;
   const lift = world.liftAt(spot.tx, spot.ty);
@@ -341,12 +346,85 @@ function renderActors(time: number): void {
 }
 
 // ---------------------------------------------------------------------------
+// 02b 地图首领（3 位天时首领 + 2 位秘境守卫）
+// ---------------------------------------------------------------------------
+
+const bossesCanvas = byId<HTMLCanvasElement>('bosses-canvas');
+const bctx = bossesCanvas.getContext('2d')!;
+const BOSS_CARDS: Array<{ ruin: number; name: string; sub: string }> = [
+  { ruin: 1, name: '惊蛰 · 春雷巨像', sub: 'THUNDER · SPRING' },
+  { ruin: 2, name: '夜魇 · 蚀月魔像', sub: 'MOON · AUTUMN' },
+  { ruin: 3, name: '霜牙 · 凛冬领主', sub: 'FROST · WINTER' },
+  { ruin: 4, name: '熔渊 · 炎心巨像', sub: 'FLAME · LAVA REALM' },
+  { ruin: 5, name: '沧澜 · 潮汐魔像', sub: 'TIDE · TIDE REALM' },
+];
+const bossActors: Enemy[] = BOSS_CARDS.map((b, i) => {
+  const e = makeEnemy('boss', 21 + i, 0, 0);
+  e.guardianRuin = b.ruin;
+  return e;
+});
+const BOSS_XS = [140, 350, 560, 770, 990];
+const BOSS_H = 310;
+
+function renderBosses(time: number): void {
+  const g = bctx;
+  const grad = g.createLinearGradient(0, 0, 0, BOSS_H);
+  grad.addColorStop(0, '#121a1c');
+  grad.addColorStop(0.55, '#24321f');
+  grad.addColorStop(1, '#0f160f');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 1120, BOSS_H);
+  const glows = ['rgba(255,227,110,0.12)', 'rgba(255,122,217,0.12)', 'rgba(191,239,255,0.12)', 'rgba(255,154,76,0.14)', 'rgba(111,233,240,0.14)'];
+  for (let i = 0; i < BOSS_CARDS.length; i++) {
+    const cx = BOSS_XS[i], cy = 190;
+    const rg = g.createRadialGradient(cx, cy, 10, cx, cy, 140);
+    rg.addColorStop(0, glows[i]);
+    rg.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = rg;
+    g.fillRect(cx - 140, cy - 140, 280, 280);
+  }
+  g.fillStyle = 'rgba(126, 171, 94, 0.2)';
+  g.fillRect(0, 242, 1120, 68);
+  g.fillStyle = 'rgba(244, 232, 200, 0.12)';
+  g.fillRect(0, 242, 1120, 1);
+  g.fillStyle = 'rgba(158, 211, 106, 0.3)';
+  for (let i = 0; i < 70; i++) g.fillRect((i * 97 + ((i * i) % 53)) % 1116, 246 + ((i * 31) % 52), 2, 2);
+
+  const baseY = 236;
+  bossActors.forEach((e, i) => {
+    e.x = BOSS_XS[i];
+    e.y = baseY;
+    e.lift = 0;
+    e.anim = time;
+    e.spawnT = 1;
+    e.facing = i % 2 === 0 ? 1 : -1;
+    const c = (time + i * 1.15) % 5.6;
+    const charging = c > 4.9;
+    e.slamCharge = charging ? 5.6 - c : 0;
+    e.attacking = charging ? e.slamCharge : Math.max(0, Math.sin(time * 1.5 + i) * 0.08);
+    e.moving = !charging;
+    drawEnemy(g, e, time);
+  });
+
+  g.textAlign = 'center';
+  for (let i = 0; i < BOSS_CARDS.length; i++) {
+    g.font = '800 13px "Microsoft YaHei", "PingFang SC", sans-serif';
+    g.fillStyle = '#f4e8c8';
+    g.fillText(BOSS_CARDS[i].name, BOSS_XS[i], 281);
+    g.font = '700 10px "Bahnschrift", "Consolas", monospace';
+    g.fillStyle = 'rgba(244, 232, 200, 0.48)';
+    g.fillText(BOSS_CARDS[i].sub, BOSS_XS[i], 298);
+  }
+}
+
+// ---------------------------------------------------------------------------
 // 03 资源、建筑、遗迹、作物、特效
 // ---------------------------------------------------------------------------
 
 const resourcesGrid = byId('resources-grid');
 const RESOURCE_CARDS: Array<[ResourceKind, string, number]> = [
   ['tree', '树木', 7], ['rock', '岩石', 4], ['bush', '浆果丛', 4], ['grass', '纤维草', 4],
+  ['emberRock', '赤晶矿脉', 2], ['sulfurRock', '硫磺矿', 2], ['frostCrystal', '霜晶簇', 2], ['coral', '珊瑚丛', 2], ['cactus', '仙人掌', 2],
 ];
 for (const [kind, name, count] of RESOURCE_CARDS) {
   for (let v = 0; v < count; v++) {
@@ -368,6 +446,26 @@ for (const [kind, name] of STRUCTURE_CARDS) {
   }));
 }
 
+const portalsGrid = byId('portals-grid');
+const PORTAL_CARDS: Array<{ kind: PortalSite['kind']; name: string; sub: string; bg: [string, string]; id: number }> = [
+  { kind: 'lava', name: '熔岩矿窟', sub: 'PORTAL · LAVA REALM', bg: ['#2a1a17', '#3d241e'], id: 1 },
+  { kind: 'tide', name: '潮汐遗境', sub: 'PORTAL · TIDE REALM', bg: ['#123a45', '#1c5560'], id: 2 },
+  { kind: 'home', name: '返回传送门', sub: 'PORTAL · RETURN', bg: ['#1b3327', '#254a36'], id: 3 },
+];
+for (const pc of PORTAL_CARDS) {
+  portalsGrid.appendChild(spriteCard(pc.name, pc.sub, 124, 146, 2, (g) => {
+    const bg = g.createLinearGradient(0, 0, 0, 146);
+    bg.addColorStop(0, pc.bg[0]);
+    bg.addColorStop(1, pc.bg[1]);
+    g.fillStyle = bg;
+    g.fillRect(0, 0, 124, 146);
+    g.fillStyle = 'rgba(255,255,255,0.05)';
+    for (let i = 0; i < 12; i++) g.fillRect((i * 23 + 7) % 124, 116 + ((i * 7) % 26), 6, 3);
+    const portal: PortalSite = { id: pc.id, kind: pc.kind, target: pc.kind === 'home' ? null : pc.kind, tx: 0, ty: 0, x: 62, y: 112, lift: 0, name: pc.name };
+    drawPortal(g, portal, 1.6);
+  }));
+}
+
 const ruinsGrid = byId('ruins-grid');
 for (let i = 0; i < 3; i++) {
   const spr = getRuinPillarSprite(i);
@@ -376,13 +474,14 @@ for (let i = 0; i < 3; i++) {
   }));
 }
 
-function ruinSceneCard(label: string, sub: string, over: Partial<RuinSite>): HTMLElement {
+function ruinSceneCard(label: string, sub: string, over: Partial<RuinSite>, theme: 'grass' | 'lava' | 'tide' = 'grass'): HTMLElement {
   return spriteCard(label, sub, 176, 150, 1, (g) => {
-    g.fillStyle = '#2c472a';
+    const pal = theme === 'lava' ? ['#35292a', '#4a3836', '#231a1c'] : theme === 'tide' ? ['#c9b379', '#dcc68f', '#b39a64'] : ['#2c472a', '#35552f', '#2a4228'];
+    g.fillStyle = pal[0];
     g.fillRect(0, 0, 176, 150);
-    g.fillStyle = '#35552f';
+    g.fillStyle = pal[1];
     for (let i = 0; i < 70; i++) g.fillRect((i * 37 + 11) % 176, (i * 53 + 7) % 150, 3, 2);
-    g.fillStyle = '#2a4228';
+    g.fillStyle = pal[2];
     for (let i = 0; i < 40; i++) g.fillRect((i * 61 + 5) % 176, (i * 29 + 3) % 150, 2, 1);
     const ruin = makeRuin({ ...over, x: 88, y: 112, lift: 0 });
     drawRuinGround(g, ruin, 1.4);
@@ -401,6 +500,8 @@ function ruinSceneCard(label: string, sub: string, over: Partial<RuinSite>): HTM
 }
 ruinsGrid.appendChild(ruinSceneCard('远古遗迹 · 封印', '守卫未击败 · 星核暗淡', {}));
 ruinsGrid.appendChild(ruinSceneCard('远古遗迹 · 解封', '守卫已击败 · 星核发光', { guardianDefeated: true }));
+ruinsGrid.appendChild(ruinSceneCard('熔心祭坛 · 炎心', '秘境奖励 · 炎心晶体', { id: 4, name: '熔心祭坛', reward: 'flameHeart', guardianDefeated: true }, 'lava'));
+ruinsGrid.appendChild(ruinSceneCard('潮心祭坛 · 潮心', '秘境奖励 · 潮心晶体', { id: 5, name: '潮心祭坛', reward: 'tideHeart', guardianDefeated: true }, 'tide'));
 for (const opened of [false, true]) {
   ruinsGrid.appendChild(spriteCard(opened ? '补给箱 · 已开启' : '补给箱 · 未开启', 'drawSupplyCache · 28×30', 28, 30, 3, (g) => {
     drawSupplyCache(g, makeCache(opened), 1.2);
@@ -501,6 +602,9 @@ const ITEM_ICONS: Array<[ItemId, string]> = [
   ['bandage', '绷带'], ['core', '归航核心'], ['wheatSeed', '小麦种子'], ['carrotSeed', '胡萝卜种子'], ['pumpkinSeed', '南瓜种子'],
   ['axe', '石斧'], ['pickaxe', '石镐'], ['spear', '长矛'], ['hoe', '锄头'], ['watercan', '水壶'], ['torch', '火把'], ['seeds', '种子袋'],
   ['campfire', '营火'], ['wall', '木墙'], ['spike', '尖刺陷阱'], ['beacon', '归航信标'],
+  ['emberOre', '赤晶矿'], ['sulfur', '硫磺'], ['flameHeart', '炎心'], ['frostCrystal', '霜晶'], ['cactusFruit', '仙人掌果'],
+  ['coral', '珊瑚'], ['tideHeart', '潮心'], ['pearl', '海珠'], ['emberCharm', '炎息护符'], ['frostCloak', '霜纹披风'],
+  ['tideCharm', '潮汐护符'], ['starCompass', '星辉罗盘'],
 ];
 const itemsGrid = byId('items-grid');
 for (const [id, label] of ITEM_ICONS) {
@@ -538,6 +642,7 @@ function tick(nowMs: number): void {
   const time = nowMs / 1000;
   renderHero(time);
   renderActors(time);
+  renderBosses(time);
   renderFx(time);
   requestAnimationFrame(tick);
 }
